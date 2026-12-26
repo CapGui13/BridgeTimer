@@ -1301,9 +1301,9 @@ function cacheSettingsHeaderGeometry(){
   root.style.setProperty("--settings-bottom-button-height",(control.getBoundingClientRect().height/scale)+"px");
  }
 }
-function showSettings(reset=false){cacheSettingsHeaderGeometry();q43();closeBetweenMsgDialog(false);$("hint").classList.remove("hintVisible");if(reset){pause();q4a(s.startPosition,false);st.started=false;}const live=st.started&&!reset;document.body.classList.remove("dockMode","dc");document.body.classList.toggle("settingsLive",live);$("timer").classList.add("hidden");$("settings").classList.remove("hidden");syncNativeView("settings");$("drawerClose").style.display=live?"inline-flex":"";$("drawerClose").textContent=document.body.classList.contains("fs")?"Timer":"Retour au timer";$("fresh").textContent=live?"Timer":"Lancer";$("stopTimer").classList.toggle("hidden",!live);fill();qc(live);render();window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;/* Geometry must be ready on THIS transition, even if the 250ms faithful miniature content refresh is throttled. */syncFullscreenMiniWidth()}function fresh(){read();save();if(q4e()<=0)return alert("La durée doit être supérieure à zéro.");q4a(s.startPosition,false);st.started=true;start();showTimer()}function apply(){
+function showSettings(reset=false){cacheSettingsHeaderGeometry();q43();closeBetweenMsgDialog(false);$("hint").classList.remove("hintVisible");if(reset){pause();q4a(s.startPosition,false);st.started=false;}const live=st.started&&!reset;document.body.classList.remove("dockMode","dc");document.body.classList.toggle("settingsLive",live);$("timer").classList.add("hidden");$("settings").classList.remove("hidden");syncNativeView("settings");$("drawerClose").style.display=live?"inline-flex":"";$("drawerClose").textContent=document.body.classList.contains("fs")?"Timer":"Retour au timer";$("fresh").textContent=live?"Timer":"Lancer";$("stopTimer").classList.toggle("hidden",!live);fill();qc(live);render();window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;/* Geometry must be ready on THIS transition, even if the 250ms faithful miniature content refresh is throttled. */syncFullscreenMiniWidth()}function fresh(){read();save();if(q4e()<=0)return alert("La durée doit être supérieure à zéro.");q4a(s.startPosition,false);st.started=true;startCountdown(true);showTimer()}function apply(){
  read();save();
- if(!st.started){q4a(s.startPosition,false);st.started=true;start()}
+ if(!st.started){q4a(s.startPosition,false);st.started=true;startCountdown(true)}
  else{
   // PAIRS may change time between rounds without enabling Debug.
   // Applying settings never restarts the current round or break.
@@ -1311,7 +1311,10 @@ function showSettings(reset=false){cacheSettingsHeaderGeometry();q43();closeBetw
   zdbg();
  }
  showTimer();render()
-}function q22(){if(!st.started)return;q23();q4b();pause();st.started=false;st.running=false;st.endAt=null;q4a(s.startPosition,false);document.body.classList.remove("settingsLive");$("drawerClose").style.display="";$("fresh").textContent="Lancer";$("stopTimer").classList.add("hidden");qc(false);q32();render();recoveryDiscard();}const _mon=()=>performance.now();function q15(wallNow,remaining){const target=wallNow+Math.max(0,Number(remaining)||0)*1000;return Math.max(0,Math.round(target/1000)*1000-wallNow)}function _ses(){const wall=Date.now(),mono=_mon(),original=Math.max(0,Number(st.remaining)||0),delay=q15(wall,original),initialDisplay=Math.ceil(original),alignedDisplay=Math.ceil(delay/1000),frac=((wall%1000)+1000)%1000;st.syncDisplayCeiling=initialDisplay;st.syncHoldUntil=alignedDisplay>initialDisplay?mono+(1000-frac):0;st.remaining=delay/1000;st.endAt=mono+delay}function start(){if(st.phase==="ended"||st.phase==="roundEnd")return;st.running=true;if(s.sound)q49();_ses();clearInterval(st.interval);st.interval=setInterval(()=>{q35();tick()},50);$("pause").textContent="Pause";$("pauseOverlay").classList.remove("on");q31();render();;}function pause(){if(st.running&&st.endAt){const now=_mon(),actual=Math.max(0,(st.endAt-now)/1000);st.remaining=st.syncHoldUntil&&now<st.syncHoldUntil?Math.min(actual,st.syncDisplayCeiling):actual}st.syncHoldUntil=0;st.syncDisplayCeiling=0;st.running=false;st.endAt=null;clearInterval(st.interval);st.interval=null;if($("pause"))$("pause").textContent="Reprendre";q32();render();;}function toggle(){st.running?pause():start()}/* A manual Next click may arrive in the same 50-ms timer frame as an
+}function q22(){if(!st.started)return;q23();q4b();pause();st.started=false;st.running=false;st.endAt=null;q4a(s.startPosition,false);document.body.classList.remove("settingsLive");$("drawerClose").style.display="";$("fresh").textContent="Lancer";$("stopTimer").classList.add("hidden");qc(false);q32();render();recoveryDiscard();}const _mon=()=>performance.now();function q15(wallNow,remaining){const target=wallNow+Math.max(0,Number(remaining)||0)*1000;return Math.max(0,Math.round(target/1000)*1000-wallNow)}/* Wall-clock alignment is a one-time display convention at tournament launch.
+   Resuming or manually changing phase must retain the exact monotonic duration:
+   rounding the remaining time on each resume accumulates up to 500 ms per click. */
+function _ses(alignWall=false){const wall=Date.now(),mono=_mon(),original=Math.max(0,Number(st.remaining)||0),delay=alignWall?q15(wall,original):original*1000,initialDisplay=Math.ceil(original),alignedDisplay=Math.ceil(delay/1000),frac=((wall%1000)+1000)%1000;st.syncDisplayCeiling=alignWall?initialDisplay:0;st.syncHoldUntil=alignWall&&alignedDisplay>initialDisplay?mono+(1000-frac):0;st.remaining=delay/1000;st.endAt=mono+delay}function start(){startCountdown(false)}function startCountdown(alignWall=false){if(st.phase==="ended"||st.phase==="roundEnd")return;st.running=true;if(s.sound)q49();_ses(alignWall);clearInterval(st.interval);st.interval=setInterval(()=>{q35();tick()},50);$("pause").textContent="Pause";$("pauseOverlay").classList.remove("on");q31();render();;}function pause(){if(st.running&&st.endAt){const now=_mon(),actual=Math.max(0,(st.endAt-now)/1000);st.remaining=st.syncHoldUntil&&now<st.syncHoldUntil?Math.min(actual,st.syncDisplayCeiling):actual}st.syncHoldUntil=0;st.syncDisplayCeiling=0;st.running=false;st.endAt=null;clearInterval(st.interval);st.interval=null;if($("pause"))$("pause").textContent="Reprendre";q32();render();;}function toggle(){st.running?pause():start()}/* A manual Next click may arrive in the same 50-ms timer frame as an
    automatic transition. Preserve the newly entered phase for 200 ms:
    otherwise one physical click can skip an entire between-round or advance
    immediately beyond a MP4 round-end screen. Deliberate clicks made after
@@ -2162,7 +2165,8 @@ function recoveryAutoSave(force=false){
  const now=performance.now();
  const signature=[st.phase,st.pos,st.running,st.started,st.roundDuration,
   st.roundBetween,st.roundBoardDuration,st.roundBoards,st.breakDuration,
-  st.jumpReminderRound,st.longClockAtStart].join("|");
+  st.jumpReminderRound,st.longClockAtStart,
+  st.running?st.endAt:st.remaining].join("|");
  if(!force&&signature===recoveryLastSignature&&now-recoveryLastMon<5000)return;
  const snapshot=recoverySnapshot();
  if(!snapshot)return;
@@ -2187,7 +2191,7 @@ function recoveryValidate(raw){
    typeof v.running!=="boolean"||typeof v.longClockAtStart!=="boolean")return null;
   const good=(n,min,max)=>typeof n==="number"&&Number.isFinite(n)&&n>=min&&n<=max;
   if(!Number.isInteger(v.pos)||!good(v.pos,1,settings.positions)||
-   !good(v.remaining,0,43200)||!good(v.roundDuration,0,43200)||
+   !good(v.remaining,0,Number.MAX_SAFE_INTEGER/1000)||!good(v.roundDuration,0,12*3600+59*60+59)||
    !good(v.roundBetween,0,99)||!good(v.roundBoardDuration,0,43200)||
    !good(v.roundBoards,1,99)||!good(v.breakDuration,0,99)||
    !good(v.jumpReminderRound,0,99))return null;
